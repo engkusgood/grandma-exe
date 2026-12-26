@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRANDMA.EXE — she knitted your GitHub into a sweater</title>
+<meta name="description" content="A personal agent on a Fly.io Sprite that knits your GitHub into the ugliest sweater alive, then tells you what to fix first. Built during Fly.io Hack-mas.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;color:#fff8dc;
+ background:repeating-linear-gradient(45deg,#7a0c1d 0 46px,#0b5a26 46px 92px,#3d1163 92px 138px,#8a5a00 138px 184px);min-height:100vh}
+.tinsel{height:18px;background:repeating-linear-gradient(90deg,#ffd700 0 14px,#ff2e88 14px 28px,#00e5ff 28px 42px,#7CFC00 42px 56px);animation:slide 1.2s linear infinite}
+@keyframes slide{to{background-position:56px 0}}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:clamp(38px,8vw,76px);margin:14px 0 2px;text-align:center;color:#ffe600;
+ text-shadow:3px 3px 0 #ff2e88,-3px -3px 0 #00a8a8,6px 6px 0 #000;transform:rotate(-1.5deg)}
+.sub{text-align:center;font-size:clamp(16px,3vw,22px);background:#000a;display:inline-block;padding:6px 14px;border:3px dashed #ffd700;border-radius:14px}
+.center{text-align:center}
+.bulbs{text-align:center;font-size:26px;letter-spacing:8px}
+.bulbs span{animation:blink 1s steps(2) infinite}
+.bulbs span:nth-child(2n){animation-delay:.5s}
+@keyframes blink{50%{opacity:.15;filter:grayscale(1)}}
+.card{background:#fff8dc;color:#2b0a3d;border:6px ridge #ffd700;border-radius:22px;padding:20px;margin:22px 0;box-shadow:10px 10px 0 #0009;transform:rotate(.4deg)}
+.card:nth-child(even){transform:rotate(-.5deg)}
+label{font-size:20px;font-weight:bold}
+input{font:inherit;font-size:22px;padding:12px;border:4px solid #c8102e;border-radius:12px;width:min(420px,100%)}
+button{font:inherit;font-size:21px;font-weight:bold;padding:12px 20px;border-radius:14px;border:4px solid #000;cursor:pointer;
+ background:linear-gradient(#ffe600,#ff8a00);box-shadow:4px 4px 0 #000}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button.alt{background:linear-gradient(#7CFC00,#00a8a8);color:#062b1a}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#sweater{margin:10px auto;max-width:520px}
+.knitrow{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:24px;border-top:3px dashed #fff8}
+.knitrow small{font-size:13px;background:#0008;color:#fff;padding:2px 8px;border-radius:99px}
+.sleeves{display:flex;justify-content:space-between;font-size:34px}
+.meter{height:30px;border:4px solid #000;border-radius:99px;overflow:hidden;background:#fff}
+.meter>i{display:block;height:100%;background:repeating-linear-gradient(45deg,#ff2e88 0 16px,#ffe600 16px 32px,#00e5ff 32px 48px);width:0;transition:width .8s}
+.verdict{font-size:21px;line-height:1.5;background:#fff;border:3px dotted #7b2d8b;border-radius:14px;padding:14px}
+.meta{font-size:14px;opacity:.85}
+a{color:#7a0c1d;font-weight:bold}
+.sticker{display:inline-block;background:#ff2e88;color:#fff;padding:4px 12px;border-radius:99px;transform:rotate(-4deg);border:2px solid #fff;font-weight:bold}
+footer{text-align:center;background:#000a;padding:14px;border-radius:14px;line-height:1.6}
+body.tasteful{background:#f4f1ea;color:#222;font-family:system-ui,sans-serif}
+body.tasteful h1{color:#222;text-shadow:none;transform:none}
+body.tasteful .card{transform:none;box-shadow:none;border:1px solid #ccc}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="tinsel"></div>
+<div class="wrap">
+ <div class="bulbs" aria-hidden="true"><span>🔴</span><span>🟢</span><span>🟡</span><span>🔵</span><span>🟣</span><span>🔴</span><span>🟢</span><span>🟡</span><span>🔵</span><span>🟣</span></div>
+ <h1>🧶 GRANDMA.EXE 🧦</h1>
+ <p class="center"><span class="sub">Your personal agent. She lives on a Fly.io Sprite.<br>She knits your GitHub into a sweater so ugly it needs its own postcode —<br>then tells you exactly what to fix first.</span></p>
+
+ <section class="card">
+  <span class="sticker">100% HAND-KNITTED DATA</span>
+  <p><label for="u">GitHub username, dear:</label></p>
+  <div class="row">
+    <input id="u" placeholder="e.g. torvalds" autocomplete="off" spellcheck="false">
+    <button id="knit">🧶 KNIT MY SWEATER</button>
+    <button class="alt" id="honk" type="button">🔔 squeeze the reindeer</button>
+  </div>
+  <p class="meta" id="health">Checking Grandma's Sprite + connector…</p>
+  <div id="out" aria-live="polite"></div>
+ </section>
+
+ <section class="card">
+  <h2>📌 Pin a note to Grandma's fridge</h2>
+  <p>She remembers. Her Sprite disk survives sleeps and restarts, so your note — and every sweater she has ever knitted you — is still there tomorrow.</p>
+  <div class="row"><input id="note" placeholder="e.g. remind me to darn my open issues" maxlength="280">
+  <button id="pin" class="alt">📌 pin it</button></div>
+  <p class="meta" id="pinout"></p>
+ </section>
+
+ <section class="card">
+  <h2>How the magic (and the moth holes) work</h2>
+  <ul style="font-size:18px;line-height:1.55">
+   <li><b>Runs on a Sprite</b> — a hardware-isolated Linux computer on Fly.io. This page, the agent, and its memory all live there.</li>
+   <li><b>Uses a Sprites connector</b> — Every finished pattern is filed in <b>Google Drive / Box</b> through a Sprites connector (OAuth token held by the org, never on the Sprite), her yarn can come through the GitHub connector, and her verdict uses OpenRouter when configured. The gateway attaches credentials. No key in env, no key in code, nothing to leak.</li>
+   <li><b>Your data is the yarn</b> — languages become clashing rows, stars become sequins, open issues become moth holes. The ugliness score is measured, not vibes.</li>
+   <li><b>She is useful, not just loud</b> — every sweater ends with the one repo to fix first, ranked by open issues × attention.</li>
+  </ul>
+  <button class="alt" id="tasteful" type="button">make it tasteful (coward mode)</button>
+ </section>
+
+ <footer>Built during <b>Fly.io Hack-mas</b> (26 Dec 2026 – 1 Jan 2027) · Ugliest Sweater Award entry<br>
+ No reindeer were squeezed in the making of this agent. One was honked at.</footer>
+</div>
+<div class="tinsel"></div>
+<script>
+const $=id=>document.getElementById(id);
+fetch('/api/health').then(r=>r.json()).then(h=>{
+  $('health').textContent = h.connector.connected
+    ? '✅ Grandma is awake on her Sprite and her '+h.connector.provider+' connector is connected (credential stays off the Sprite). Sweaters in memory: '+h.memory_sweaters
+    : '🧶 Grandma is knitting from her own basket right now (connector not reachable from this copy). Sweaters in memory: '+h.memory_sweaters;
+}).catch(()=>{$('health').textContent='Grandma is napping. Refresh, dear.'});
+
+async function knit(){
+  const username=$('u').value.trim(); if(!username){$('out').innerHTML='<p class="verdict">Type a username first, dear. Grandma cannot knit fog.</p>';return}
+  $('out').innerHTML='<p class="verdict">🧶 Casting on… counting sequins… judging silently…</p>';
+  try{
+    const r=await fetch('/api/knit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});
+    const d=await r.json();
+    if(!r.ok){$('out').innerHTML='<p class="verdict">🧦 '+d.error+'</p>';return}
+    const rows=d.knit.rows.map(r=>`<div class="knitrow" style="background:${r.bg}"><span>${r.motif.repeat(5)}</span><small style="border:2px solid ${r.yarn}">${r.label} yarn · ${r.sequins} sequins</small><span>${r.motif.repeat(5)}</span></div>`).join('');
+    const pri=d.knit.priorities.length?'<h3>🪡 Darn these moth holes first</h3><ol>'+d.knit.priorities.map(p=>`<li><a href="${p.url}" target="_blank" rel="noopener">${p.repo}</a> — ${p.issues} open issues, ${p.stars} stars</li>`).join('')+'</ol>':'<p>🪡 No moth holes. Suspiciously tidy.</p>';
+    $('out').innerHTML=`
+      <div id="sweater"><div class="sleeves"><span>🧤</span><span>🦌</span><span>🧤</span></div>${rows}
+      <div class="center" style="font-size:30px">🎅 🧦 ⭐ 🧦 🎅</div></div>
+      <h3>Ugliness: ${d.knit.ugliness}/100</h3><div class="meter"><i style="width:${d.knit.ugliness}%"></i></div>
+      <p><b>${d.user.login}</b> · ${d.knit.repoCount} repos knitted · ${d.knit.stars} sequin-stars · ${d.knit.issues} moth holes (open issues) · top yarn: ${d.knit.topLangs.map(l=>l[0]).join(', ')||'mystery'}</p>
+      <p class="verdict">👵 ${d.verdict}</p>
+      <p class="meta">Verdict via: ${d.verdict_source}${d.model?' · model: '+d.model:''}<br>${d.memory}</p>${pri}`;
+  }catch(e){$('out').innerHTML='<p class="verdict">The yarn snapped: '+e.message+'</p>'}
+}
+$('knit').onclick=knit;
+$('u').addEventListener('keydown',e=>{if(e.key==='Enter')knit()});
+$('pin').onclick=async()=>{
+  const r=await fetch('/api/remember',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:$('note').value})});
+  const d=await r.json(); $('pinout').textContent=d.reply||d.error; if(d.ok)$('note').value='';
+};
+$('tasteful').onclick=()=>document.body.classList.toggle('tasteful');
+$('honk').onclick=()=>{ // gloriously off-key jingle, WebAudio, no assets
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  [659,659,659,659,659,659,659,784,523,587,659].forEach((f,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=f*(1+(i%3-1)*0.012);
+    g.gain.setValueAtTime(.06,ctx.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.15);
+    o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.16);});
+};
+</script></body></html>
