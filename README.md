@@ -32,7 +32,7 @@ WebAudio, and a *make it tasteful (coward mode)* toggle.
 |---|---|
 | Personal agent | GRANDMA.EXE: persistent memory, per-person history, fridge notes, one clear next action per sweater |
 | Runs on a Sprite | Zero-dependency Node server (`server.js` + `index.html`) running as a service on a Fly.io Sprite, public HTTPS URL |
-| Uses ≥1 Sprites connector | **Google Drive / Box connector** (OAuth) — every finished pattern is filed via the connector; GitHub connector for yarn and OpenRouter for verdict when configured. At runtime the agent discovers gateways with `sprite-env connectors find <provider> --json` and calls them with **no Authorization header** — the gateway attaches the credential. No token/key ever enters the Sprite: not in env, not in code, nothing to leak. |
+| Uses ≥1 Sprites connector | **Google Drive / Box connector** (OAuth) — every finished pattern is filed via the connector; Gemini connector writes the verdict; GitHub connector for yarn when configured. At runtime the agent discovers gateways with `sprite-env connectors find <provider> --json` and calls them with **no Authorization header** — the gateway attaches the credential. No token/key ever enters the Sprite: not in env, not in code, nothing to leak. |
 | Built during Hack-mas | First built and committed 26 Dec 2026, day one of the event |
 | One entry | This is the one. Grandma does not share. |
 

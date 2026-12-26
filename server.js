@@ -137,7 +137,39 @@ async function savePattern(login, payload) {
   return drive.saved ? drive : { saved: false, attempts: [box, drive] };
 }
 
+async function askGrandmaGemini(prompt) {
+  for (const provider of ['google-gemini', 'gemini', 'google']) {
+    const conn = await discoverConnector(provider);
+    if (!conn?.gateway) continue;
+    const models = [process.env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    for (const model of models) {
+      for (const prefix of ['/v1beta', '']) {
+        try {
+          const r = await fetch(`${conn.gateway}${prefix}/models/${model}:generateContent`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: 'You are GRANDMA.EXE, a gloriously tacky holiday-sweater knitting personal agent. Be warm, funny, specific, and genuinely useful. Max 110 words.' }] },
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { maxOutputTokens: 300, temperature: 0.9 },
+            }),
+            signal: AbortSignal.timeout(20000),
+          });
+          if (r.status === 404) continue;
+          if (!r.ok) break;
+          const j = await r.json();
+          const text = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+          if (text) return { text, model, via: 'Sprites connector (Google Gemini, key never on Sprite)' };
+        } catch { break; }
+      }
+    }
+    return { error: 'gemini connector reachable but model call failed' };
+  }
+  return null;
+}
+
 async function askGrandmaLLM(prompt) {
+  const gemini = await askGrandmaGemini(prompt);
+  if (gemini?.text) return gemini;
   const conn = await discoverConnector();
   if (!conn || !conn.gateway) return null;
   // Gateway forwards the path after the connection id to the provider.
@@ -232,7 +264,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname === '/api/health') {
-      const [gh, or, box, drive] = await Promise.all([discoverConnector('github'), discoverConnector('openrouter'), discoverConnector('box'), discoverConnector('google-drive')]);
+      const [gh, or, box, drive, gemini] = await Promise.all([discoverConnector('github'), discoverConnector('openrouter'), discoverConnector('box'), discoverConnector('google-drive'), discoverConnector('google-gemini')]);
       return send(res, 200, {
         ok: true, agent: 'GRANDMA.EXE', built_during: 'Fly.io Hack-mas 26 Dec 2026 – 1 Jan 2027',
         connectors: {
@@ -240,8 +272,9 @@ const server = http.createServer(async (req, res) => {
           openrouter: or ? { connected: true, source: or.source } : { connected: false },
           box: box ? { connected: true, source: box.source } : { connected: false },
           google_drive: drive ? { connected: true, source: drive.source } : { connected: false },
+          google_gemini: gemini ? { connected: true, source: gemini.source } : { connected: false },
         },
-        connector: (drive || box || gh) ? { provider: drive ? 'google-drive' : box ? 'box' : 'github', connected: true, source: (drive || box || gh).source }
+        connector: (gemini || drive || box || gh) ? { provider: gemini ? 'google-gemini' : drive ? 'google-drive' : box ? 'box' : 'github', connected: true, source: (gemini || drive || box || gh).source }
           : { provider: 'box', connected: false, note: 'connector not granted to this Sprite yet — public API + basket wisdom active' },
         memory_sweaters: loadMemory().sweaters.length,
       });
@@ -273,7 +306,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, {
         user: { login: user.login, name: user.name, avatar: user.avatar_url, followers: user.followers, public_repos: user.public_repos },
         knit: k, verdict, data_source: uRes.via, pattern_filed: boxSave,
-        verdict_source: llm?.text ? llm.via : 'Grandma\'s own basket (OpenRouter connector not configured)',
+        verdict_source: llm?.text ? llm.via : 'Grandma\'s own basket (LLM connector not configured)',
         model: llm?.model || null,
         memory: previous ? `Grandma remembers: last sweater for ${user.login} scored ${previous.ugliness}/100 on ${previous.at.slice(0, 10)}. ${k.ugliness >= previous.ugliness ? 'Uglier than ever. Growth.' : 'Slightly tasteful now. We can fix that.'}` : `First sweater Grandma has knitted for ${user.login}. It will not be the last.`,
       });
