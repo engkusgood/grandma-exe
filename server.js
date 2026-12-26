@@ -31,15 +31,33 @@ function discoverConnector(provider = 'openrouter') {
   if (envUrl) return Promise.resolve({ gateway: envUrl.replace(/\/$/, ''), source: 'env' });
   const hit = connectorCache[provider];
   if (hit && Date.now() - hit.at < 60_000) return Promise.resolve(hit.value);
-  return new Promise((resolve) => {
-    execFile('sprite-env', ['connectors', 'find', provider, '--json'], { timeout: 6000 }, (err, stdout) => {
+  return (async () => {
+    // Primary: gateway list endpoint inside the Sprite (Sprites 2).
+    try {
+      const r = await fetch('http://sprite.internal/v1/gateway/list', { signal: AbortSignal.timeout(5000) });
+      if (r.ok) {
+        const j = await r.json();
+        const conn = (j.connections || []).find(c =>
+          c.provider === provider || c.connector?.provider === provider ||
+          (provider === 'google-gemini' && c.provider === 'gemini'));
+        const gw = conn?.gateway_base_url || conn?.connector?.gateway_base_url;
+        if (gw) {
+          const value = { gateway: String(gw).replace(/\/$/, ''), source: 'gateway-list', match: 'connected' };
+          connectorCache[provider] = { at: Date.now(), value };
+          return value;
+        }
+      }
+    } catch {}
+    return new Promise((resolve) => {
+    execFile('sprite-env', ['connectors', 'find', provider], { timeout: 6000 }, (err, stdout) => {
       let value = null;
       if (!err && stdout) {
         try {
           const j = JSON.parse(stdout);
-          const c = j.connector || j;
+          const cand = (j.candidates || []).find(x => x.match === 'connected');
+          const c = cand?.connector || j.connector || j;
           const gw = c.gateway_base_url || c.gateway_url || j.gateway_base_url;
-          if ((j.match === 'connected' || !j.match) && gw) {
+          if (((cand && cand.match === 'connected') || j.match === 'connected' || !j.match) && gw) {
             value = { gateway: String(gw).replace(/\/$/, ''), source: 'sprite-env', match: j.match || 'connected' };
           }
         } catch {}
@@ -47,7 +65,8 @@ function discoverConnector(provider = 'openrouter') {
       connectorCache[provider] = { at: Date.now(), value };
       resolve(value);
     });
-  });
+    });
+  })();
 }
 
 // Fetch GitHub data through the Sprites GitHub connector when granted
@@ -138,7 +157,7 @@ async function savePattern(login, payload) {
 }
 
 async function askGrandmaGemini(prompt) {
-  for (const provider of ['google-gemini', 'gemini', 'google']) {
+  for (const provider of ['gemini', 'google-gemini', 'google']) {
     const conn = await discoverConnector(provider);
     if (!conn?.gateway) continue;
     const models = [process.env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
@@ -264,7 +283,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname === '/api/health') {
-      const [gh, or, box, drive, gemini] = await Promise.all([discoverConnector('github'), discoverConnector('openrouter'), discoverConnector('box'), discoverConnector('google-drive'), discoverConnector('google-gemini')]);
+      const [gh, or, box, drive, gemini] = await Promise.all([discoverConnector('github'), discoverConnector('openrouter'), discoverConnector('box'), discoverConnector('google-drive'), discoverConnector('gemini')]);
       return send(res, 200, {
         ok: true, agent: 'GRANDMA.EXE', built_during: 'Fly.io Hack-mas 26 Dec 2026 – 1 Jan 2027',
         connectors: {
